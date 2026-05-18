@@ -1,11 +1,11 @@
-import d3, { path } from 'd3';
+import * as d3 from 'd3';
 
-export default function layeredMap() {
+export default function LayeredMap() {
     let projection = d3.geoMercator();
     let scale = 150; 
     let center = [0, 0];
 
-    let geoPath = d3.geoPath();
+    let path = d3.geoPath();
 
     function me(selection){
         const boundaries = selection.node().parentNode.getBoundingClientRect(); // get the dimensions of the parent container
@@ -23,6 +23,18 @@ export default function layeredMap() {
             .attr('fill', 'lightgray')
             .attr('stroke', 'white');
     }
+
+    me.scale = function(value) {
+        if (!arguments.length) return scale;
+        scale = value;
+        return me;
+    };
+    
+    me.center = function(value) {
+        if (!arguments.length) return center;
+        center = value;
+        return me;
+    };
 
     return me;
 }

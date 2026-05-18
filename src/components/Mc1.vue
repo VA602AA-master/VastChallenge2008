@@ -3,6 +3,7 @@ import { onMounted, ref, watch } from 'vue'
 import crossfilter from 'crossfilter'
 import MC1Counter from './MC1.Counter.vue'
 import MC1Chart from './MC1.Chart.vue'
+import MC1Map from './MC1.Map.vue'
 
 let cf;
 let dYear, dVesselType, dRecordType;
@@ -251,7 +252,9 @@ watch(
     </header>
 
     <main class="grid flex-1 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_240px]">
-      <section class="rounded-lg border-2 border-dashed border-gray-200 bg-gray-50/60" />
+      <section class="rounded-lg border-2 border-dashed border-gray-200 bg-gray-50/60" >
+        <MC1Map />
+      </section>
 
       <aside class="flex flex-col gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3">
         <MC1Counter measure="Reports" :value="totalReports" />
