@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import crossfilter from 'crossfilter'
 import MC1Counter from './MC1.Counter.vue'
+import MC1Chart from './MC1.Chart.vue'
 
 let cf;
 let dYear, dVesselType, dRecordType;
@@ -10,6 +11,8 @@ const reports = ref([])
 let totalReports = 0;
 let totalPassengers = 0;
 let totalDeaths = 0;
+
+let recordsPerYear = [];
 
 const year = ref({
   value: null,
@@ -57,6 +60,7 @@ onMounted(() => {
             boatType.value.value = null;
             recordType.value.value = null;
             refreshCounters();
+            refreshCharts();
         })
 })
 
@@ -64,6 +68,10 @@ function refreshCounters() {
   totalReports = cf.groupAll().reduceCount().value();
   totalPassengers = cf.groupAll().reduceSum(d => d.Passengers).value();
   totalDeaths = cf.groupAll().reduceSum(d => d.NumDeaths).value();
+}
+
+function refreshCharts() {
+    recordsPerYear = dYear.group().reduceCount().all();
 }
 
 watch(
@@ -79,6 +87,7 @@ watch(
 
     dYear.filterExact(+selectedYear);
     refreshCounters();
+    refreshCharts();
   }
 )
 
@@ -95,6 +104,7 @@ watch(
 
     dVesselType.filterExact(selectedBoatType);
     refreshCounters();
+    refreshCharts();
   }
 )
 
@@ -111,6 +121,7 @@ watch(
 
     dRecordType.filterExact(selectedRecordType);
     refreshCounters();
+    refreshCharts();
   }
 )
 
@@ -243,9 +254,10 @@ watch(
     </main>
 
     <footer class="grid grid-cols-1 gap-4 lg:grid-cols-3">
-      <article class="h-44 rounded-lg border-2 border-dashed border-gray-200 bg-white" />
-      <article class="h-44 rounded-lg border-2 border-dashed border-gray-200 bg-white" />
-      <article class="h-44 rounded-lg border-2 border-dashed border-gray-200 bg-white" />
+      <article class="rounded-lg border border-gray-200 bg-white p-3 lg:col-span-3">
+        <h3 class="mb-2 text-sm font-semibold text-gray-700">Records Per Year</h3>
+        <MC1Chart :data="recordsPerYear" />
+      </article>
     </footer>
   </section>
 </template>
