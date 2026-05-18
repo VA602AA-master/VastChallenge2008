@@ -1,19 +1,76 @@
 <script setup>
-import { reactive } from 'vue'
+import { onMounted, ref } from 'vue'
+import crossfilter from 'crossfilter'
 
-const year = reactive({
+let cf;
+let dYear, dVesselType, dRecordType;
+const reports = ref([])
+
+const year = ref({
     value: 2001,
     options: [2000, 2001, 2002, 2003, 2004],
 })
 
-const boatType = reactive({
+const boatType = ref({
     value: 'sailboat',
     options: ['sailboat', 'motorboat', 'yacht'],
 })
 
-const recordType = reactive({
+const recordType = ref({
     value: 'interdiction',
     options: ['interdiction', 'landing'],
+})
+
+onMounted(() => {
+  fetch('/data/migrant.json')
+        .then(response => response.json())
+        .then(data => {
+      reports.value = data.map((d) => ({
+                ...d,
+                EncounterDate: d.EncounterDate,
+                NumDeaths: +d.NumDeaths,
+                Passengers: +d.Passengers,
+                RecordNotes: d.RecordNotes,
+                RecordType: d.RecordType,
+                USCG_Vessel: d.USCG_Vessel,
+                VesselType: d.VesselType,
+                year: +d.EncounterDate.split('-')[0], 
+                EncounterCoords: [+d.EncounterCoords[0], +d.EncounterCoords[1]],
+                LaunchCoords: [+d.LaunchCoords[0], +d.LaunchCoords[1]],
+            }))
+              cf = crossfilter(reports.value)
+            dYear = cf.dimension(d => d.year);
+            dVesselType = cf.dimension(d => d.VesselType);
+            dRecordType = cf.dimension(d => d.RecordType);
+
+            // Example of grouping and counting
+            console.log('years', dYear.group().reduceCount().all());
+            console.log('recordType', dRecordType.group().reduceCount().all());
+            console.log('vesselType', dVesselType.group().reduceCount().all());
+
+                    // select count(*) from migrants where VesselType=="Rustic”
+            // dVesselType.filter("Go Fast");
+            console.log('num reports (Go Fast)', cf.groupAll().reduceCount());
+            // select sum(Passengers) from migrants where VesselType=="Rustic”
+            console.log('num passengers (Go Fast)', cf.groupAll().reduceSum(d => d.Passengers).value());
+            // select sum(NumDeaths) from migrants where VesselType=="Rustic”
+            console.log('num deaths (Go Fast)', cf.groupAll().reduceSum(d => d.NumDeaths));
+            // select VesselType, count(*) from migrants group by VesselType
+            const countVesselType = dVesselType.group().reduceCount();
+            console.log(countVesselType.all());
+
+            // how many report?
+            // select count(*) from migrants
+            console.log('num reports', cf.groupAll().reduceCount().value());
+
+            // select sum(Passengers) from migrants
+            console.log('num passengers', cf.groupAll().reduceSum(d => d.Passengers).value());
+
+            // select sum(NumDeaths) from migrants
+            console.log('num deaths', cf.groupAll().reduceSum(d => d.NumDeaths).value());
+
+
+        })
 })
 
 
