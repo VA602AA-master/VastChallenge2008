@@ -32,8 +32,6 @@ export default defineComponent({
         label: d.key,
         value: parseFloat(d.value) || 0
       }))
-      console.log('data', this.data)
-      console.log('transformedData', transformedData)
 
       const spec = {
         $schema: 'https://vega.github.io/schema/vega-lite/v5.json',

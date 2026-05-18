@@ -32,6 +32,22 @@ const recordType = ref({
     options: ['interdiction', 'landing'],
 })
 
+const pointCollection = ref({
+  type: 'FeatureCollection',
+  features: [
+     {
+            type: 'Feature',
+            properties: {
+              name: 'Default point',
+            },
+            geometry: {
+              type: 'Point',
+              coordinates: [1, 1],
+            },
+          },
+  ]
+})
+
 onMounted(() => {
   fetch('/data/migrant.json')
         .then(response => response.json())
@@ -64,13 +80,15 @@ onMounted(() => {
             recordType.value.value = null;
             refreshCounters();
             refreshCharts();
-        })
+            refreshmap(dYear);
+            })
 })
 
 function refreshCounters() {
   totalReports.value = cf.groupAll().reduceCount().value();
   totalPassengers.value = cf.groupAll().reduceSum(d => d.Passengers).value();
   totalDeaths.value = cf.groupAll().reduceSum(d => d.NumDeaths).value();
+
 }
 
 function refreshCharts() {
@@ -78,6 +96,43 @@ function refreshCharts() {
     recordsPerVesselType.value = dVesselType.group().reduceCount().all();
     recordsPerRecordType.value = dRecordType.group().reduceCount().all();
 }
+
+function refreshmap(cfDimension) {
+  const filteredData = cfDimension.top(Infinity);
+  pointCollection.value = getGeoJsonFromReports(filteredData);
+}
+
+function getGeoJsonFromReports(reports) {
+      const fc = {
+        type: 'FeatureCollection',
+        features: reports
+          .map((d) => { // for each entry in Museums dictionary
+            if (d.EncounterCoords) {
+              return {
+                type: 'Feature',
+                properties: {
+                  EncounterDate: d.EncounterDate,
+                  NumDeaths: +d.NumDeaths,
+                  Passengers: +d.Passengers,
+                  RecordNotes: d.RecordNotes,
+                  RecordType: d.RecordType,
+                  USCG_Vessel: d.USCG_Vessel,
+                  VesselType: d.VesselType,
+                  year: d.year,
+                },
+                geometry: {
+                  type: 'Point',
+                  coordinates: d.EncounterCoords,
+                },
+              };
+            }
+
+            return null;
+          })
+          .filter(Boolean),
+      };
+      return fc;
+    }
 
 watch(
   () => year.value.value,
@@ -88,12 +143,14 @@ watch(
       dYear.filterAll()
       refreshCounters();
       refreshCharts();
+      refreshmap(dYear);
       return
     }
 
     dYear.filterExact(+selectedYear);
     refreshCounters();
     refreshCharts();
+    refreshmap(dYear);
   }
 )
 
@@ -106,12 +163,14 @@ watch(
       dVesselType.filterAll()
       refreshCounters();
       refreshCharts();
+      refreshmap(dVesselType);
       return
     }
 
     dVesselType.filterExact(selectedBoatType);
     refreshCounters();
     refreshCharts();
+    refreshmap(dVesselType);
   }
 )
 
@@ -124,12 +183,15 @@ watch(
       dRecordType.filterAll()
       refreshCounters();
       refreshCharts();
+      refreshmap(dRecordType);
       return
     }
 
     dRecordType.filterExact(selectedRecordType);
     refreshCounters();
     refreshCharts();
+    refreshmap(dRecordType);
+
   }
 )
 
@@ -253,7 +315,7 @@ watch(
 
     <main class="grid flex-1 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_240px]">
       <section class="rounded-lg border-2 border-dashed border-gray-200 bg-gray-50/60" >
-        <MC1Map />
+        <MC1Map :featureCollection="pointCollection" />
       </section>
 
       <aside class="flex flex-col gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3">

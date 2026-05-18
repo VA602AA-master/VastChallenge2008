@@ -8,6 +8,7 @@ export default function LayeredMap() {
     let path = d3.geoPath();
 
     function me(selection){
+        console.log("map", selection.datum());
         const boundaries = selection.node().parentNode.getBoundingClientRect(); // get the dimensions of the parent container
         projection
             .scale(scale)
