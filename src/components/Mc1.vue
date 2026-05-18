@@ -12,17 +12,17 @@ let totalPassengers = 0;
 let totalDeaths = 0;
 
 const year = ref({
-    value: 2001,
+  value: null,
     options: [2000, 2001, 2002, 2003, 2004],
 })
 
 const boatType = ref({
-    value: 'sailboat',
+  value: null,
     options: ['sailboat', 'motorboat', 'yacht'],
 })
 
 const recordType = ref({
-    value: 'interdiction',
+  value: null,
     options: ['interdiction', 'landing'],
 })
 
@@ -53,9 +53,9 @@ onMounted(() => {
             boatType.value.options = dVesselType.group().reduceCount().all().map(d => d.key);
             recordType.value.options = dRecordType.group().reduceCount().all().map(d => d.key);
 
-            year.value.value = year.value.options[0];
-            boatType.value.value = boatType.value.options[0];
-            recordType.value.value = recordType.value.options[0];
+            year.value.value = null;
+            boatType.value.value = null;
+            recordType.value.value = null;
             refreshCounters();
         })
 })
@@ -73,6 +73,7 @@ watch(
 
     if (selectedYear === null || selectedYear === undefined || selectedYear === '') {
       dYear.filterAll()
+      refreshCounters();
       return
     }
 
@@ -88,6 +89,7 @@ watch(
 
     if (selectedBoatType === null || selectedBoatType === undefined || selectedBoatType === '') {
       dVesselType.filterAll()
+      refreshCounters();
       return
     }
 
@@ -103,6 +105,7 @@ watch(
 
     if (selectedRecordType === null || selectedRecordType === undefined || selectedRecordType === '') {
       dRecordType.filterAll()
+      refreshCounters();
       return
     }
 
@@ -120,6 +123,7 @@ watch(
       <label class="flex flex-col gap-1 rounded-lg border border-gray-300 bg-white p-3 text-sm text-gray-700">
         <span class="font-medium">Year</span>
         <select v-model="year.value" class="rounded-md border border-gray-300 px-2 py-1.5">
+          <option :value="null">All</option>
           <option v-for="option in year.options" :key="option" :value="option">{{ option }}</option>
         </select>
         <span class="text-xs text-gray-500">value: {{ year.value }}</span>
@@ -128,6 +132,7 @@ watch(
       <label class="flex flex-col gap-1 rounded-lg border border-gray-300 bg-white p-3 text-sm text-gray-700">
         <span class="font-medium">Boat Type</span>
         <select v-model="boatType.value" class="rounded-md border border-gray-300 px-2 py-1.5">
+          <option :value="null">All</option>
           <option v-for="option in boatType.options" :key="option" :value="option">{{ option }}</option>
         </select>
         <span class="text-xs text-gray-500">value: {{ boatType.value }}</span>
@@ -136,6 +141,7 @@ watch(
       <label class="flex flex-col gap-1 rounded-lg border border-gray-300 bg-white p-3 text-sm text-gray-700">
         <span class="font-medium">Record Type</span>
         <select v-model="recordType.value" class="rounded-md border border-gray-300 px-2 py-1.5">
+          <option :value="null">All</option>
           <option v-for="option in recordType.options" :key="option" :value="option">{{ option }}</option>
         </select>
         <span class="text-xs text-gray-500">value: {{ recordType.value }}</span>
