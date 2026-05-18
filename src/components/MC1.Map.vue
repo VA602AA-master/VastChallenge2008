@@ -5,7 +5,7 @@ import LayeredMap from '../assets/js/layeredMap';
 
 const world = ref(null);
 const reports = ref(null);
-const map = LayeredMap();
+const map = LayeredMap().featureClass('RecordType'); // specify the property name to be used as class in the features
 const props = defineProps({
     featureCollection: {
       type: Object,
@@ -48,7 +48,7 @@ onMounted(() => {
 
 watch(() => props.featureCollection, (newData) => {
     const gReports = d3.select(reports.value);
-    if (!gReports.empty()) {
+  if (!gReports.empty() && Array.isArray(newData?.features) && newData.features.length > 0) {
         const extentX = d3.extent(newData.features, d => d.geometry.coordinates[0]);
         const extentY = d3.extent(newData.features, d => d.geometry.coordinates[1]);
         const centroid = [(extentX[0] + extentX[1]) / 2, (extentY[0] + extentY[1]) / 2];
@@ -68,7 +68,7 @@ watch(() => props.featureCollection, (newData) => {
         <g ref="reports" class="reports"></g>
     </svg>
 </template>
-<style scoped>
+<style>
   svg.map-container {
     background-color: lightskyblue;
   }
@@ -77,5 +77,17 @@ watch(() => props.featureCollection, (newData) => {
     fill: lightgray;
     stroke: white;
     stroke-width: 0.5px;
+  }
+
+  g.reports path{
+    fill: red;
+    fill-opacity: 0.5;
+      stroke: red;
+      stroke-width: 0.5px;
+  }
+
+  g.reports path.Landing {
+    fill: green;
+    stroke: green;
   }
 </style>
