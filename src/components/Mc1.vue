@@ -48,11 +48,6 @@ onMounted(() => {
             dVesselType = cf.dimension(d => d.VesselType);
             dRecordType = cf.dimension(d => d.RecordType);
 
-            // Example of grouping and counting
-            // console.log('years', dYear.group().reduceCount().all());
-            // console.log('recordType', dRecordType.group().reduceCount().all());
-            // console.log('vesselType', dVesselType.group().reduceCount().all());
-
             // Linking select boxes to data
             year.value.options = dYear.group().reduceCount().all().map(d => d.key);
             boatType.value.options = dVesselType.group().reduceCount().all().map(d => d.key);
@@ -61,27 +56,7 @@ onMounted(() => {
             year.value.value = year.value.options[0];
             boatType.value.value = boatType.value.options[0];
             recordType.value.value = recordType.value.options[0];
-
-                    // select count(*) from migrants where VesselType=="Rustic”
-            // dVesselType.filter("Go Fast");
-            console.log('num reports (Go Fast)', cf.groupAll().reduceCount());
-            // select sum(Passengers) from migrants where VesselType=="Rustic”
-            console.log('num passengers (Go Fast)', cf.groupAll().reduceSum(d => d.Passengers).value());
-            // select sum(NumDeaths) from migrants where VesselType=="Rustic”
-            console.log('num deaths (Go Fast)', cf.groupAll().reduceSum(d => d.NumDeaths));
-            // select VesselType, count(*) from migrants group by VesselType
-            const countVesselType = dVesselType.group().reduceCount();
-            console.log(countVesselType.all());
-
-            // how many report?
-            // select count(*) from migrants
-            console.log('num reports', cf.groupAll().reduceCount().value());
-
-            // select sum(Passengers) from migrants
-            console.log('num passengers', cf.groupAll().reduceSum(d => d.Passengers).value());
-
-            // select sum(NumDeaths) from migrants
-            console.log('num deaths', cf.groupAll().reduceSum(d => d.NumDeaths).value());
+            refreshCounters();
         })
 })
 
