@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import crossfilter from 'crossfilter'
 import MC1Counter from './MC1.Counter.vue'
 import MC1Chart from './MC1.Chart.vue'
@@ -8,11 +8,13 @@ let cf;
 let dYear, dVesselType, dRecordType;
 const reports = ref([])
 
-let totalReports = 0;
-let totalPassengers = 0;
-let totalDeaths = 0;
+const totalReports = ref(0)
+const totalPassengers = ref(0)
+const totalDeaths = ref(0)
 
-let recordsPerYear = [];
+const recordsPerYear = ref([])
+const recordsPerVesselType = ref([])
+const recordsPerRecordType = ref([])
 
 const year = ref({
   value: null,
@@ -65,13 +67,15 @@ onMounted(() => {
 })
 
 function refreshCounters() {
-  totalReports = cf.groupAll().reduceCount().value();
-  totalPassengers = cf.groupAll().reduceSum(d => d.Passengers).value();
-  totalDeaths = cf.groupAll().reduceSum(d => d.NumDeaths).value();
+  totalReports.value = cf.groupAll().reduceCount().value();
+  totalPassengers.value = cf.groupAll().reduceSum(d => d.Passengers).value();
+  totalDeaths.value = cf.groupAll().reduceSum(d => d.NumDeaths).value();
 }
 
 function refreshCharts() {
-    recordsPerYear = dYear.group().reduceCount().all();
+    recordsPerYear.value = dYear.group().reduceCount().all();
+    recordsPerVesselType.value = dVesselType.group().reduceCount().all();
+    recordsPerRecordType.value = dRecordType.group().reduceCount().all();
 }
 
 watch(
@@ -82,6 +86,7 @@ watch(
     if (selectedYear === null || selectedYear === undefined || selectedYear === '') {
       dYear.filterAll()
       refreshCounters();
+      refreshCharts();
       return
     }
 
@@ -99,6 +104,7 @@ watch(
     if (selectedBoatType === null || selectedBoatType === undefined || selectedBoatType === '') {
       dVesselType.filterAll()
       refreshCounters();
+      refreshCharts();
       return
     }
 
@@ -116,6 +122,7 @@ watch(
     if (selectedRecordType === null || selectedRecordType === undefined || selectedRecordType === '') {
       dRecordType.filterAll()
       refreshCounters();
+      refreshCharts();
       return
     }
 
@@ -254,9 +261,19 @@ watch(
     </main>
 
     <footer class="grid grid-cols-1 gap-4 lg:grid-cols-3">
-      <article class="rounded-lg border border-gray-200 bg-white p-3 lg:col-span-3">
+      <article class="rounded-lg border border-gray-200 bg-white p-3">
         <h3 class="mb-2 text-sm font-semibold text-gray-700">Records Per Year</h3>
         <MC1Chart :data="recordsPerYear" />
+      </article>
+
+      <article class="rounded-lg border border-gray-200 bg-white p-3">
+        <h3 class="mb-2 text-sm font-semibold text-gray-700">Records Per Vessel Type</h3>
+        <MC1Chart :data="recordsPerVesselType" />
+      </article>
+
+      <article class="rounded-lg border border-gray-200 bg-white p-3">
+        <h3 class="mb-2 text-sm font-semibold text-gray-700">Records Per Record Type</h3>
+        <MC1Chart :data="recordsPerRecordType" />
       </article>
     </footer>
   </section>

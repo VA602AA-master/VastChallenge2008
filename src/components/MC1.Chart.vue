@@ -39,16 +39,17 @@ export default defineComponent({
         $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
         description: 'Bar chart visualization',
         data: { values: transformedData },
+        autosize: { type: 'fit-x', contains: 'padding' },
         mark: 'bar',
         encoding: {
           y: { field: 'label', type: 'nominal', title: 'Category' },
           x: { field: 'value', type: 'quantitative', title: 'Value' }
         },
-        width: 400,
-        height: 300
+        width: 'container',
+        height: 200
       }
 
-      vegaEmbed(this.$refs.vegaContainer, spec)
+      vegaEmbed(this.$refs.vegaContainer, spec, { actions: false })
     }
   }
 })
@@ -56,8 +57,12 @@ export default defineComponent({
 
 <style scoped>
 .vega-chart-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  width: 100%;
+}
+
+.vega-chart-container :deep(.vega-embed),
+.vega-chart-container :deep(svg),
+.vega-chart-container :deep(canvas) {
+  width: 100%;
 }
 </style>
