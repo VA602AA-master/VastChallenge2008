@@ -120,32 +120,116 @@ watch(
 <template>
   <section class="flex min-h-[70vh] flex-col gap-4 rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
     <header class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-      <label class="flex flex-col gap-1 rounded-lg border border-gray-300 bg-white p-3 text-sm text-gray-700">
+      <div class="flex flex-col gap-1 rounded-lg border border-gray-300 bg-white p-3 text-sm text-gray-700">
         <span class="font-medium">Year</span>
-        <select v-model="year.value" class="rounded-md border border-gray-300 px-2 py-1.5">
-          <option :value="null">All</option>
-          <option v-for="option in year.options" :key="option" :value="option">{{ option }}</option>
-        </select>
+        <div role="radiogroup" aria-label="Year filter" class="mt-1 grid w-full grid-flow-col auto-cols-fr gap-1">
+          <button
+            type="button"
+            role="radio"
+            :aria-checked="year.value === null"
+            @click="year.value = null"
+            :class="[
+              'w-full rounded-md border px-2 py-1.5 text-xs font-medium transition',
+              year.value === null
+                ? 'border-blue-600 bg-blue-600 text-white'
+                : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400'
+            ]"
+          >
+            All
+          </button>
+          <button
+            v-for="option in year.options"
+            :key="option"
+            type="button"
+            role="radio"
+            :aria-checked="year.value === option"
+            @click="year.value = option"
+            :class="[
+              'w-full rounded-md border px-2 py-1.5 text-xs font-medium transition',
+              year.value === option
+                ? 'border-blue-600 bg-blue-600 text-white'
+                : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400'
+            ]"
+          >
+            {{ option }}
+          </button>
+        </div>
         <span class="text-xs text-gray-500">value: {{ year.value }}</span>
-      </label>
+      </div>
 
-      <label class="flex flex-col gap-1 rounded-lg border border-gray-300 bg-white p-3 text-sm text-gray-700">
+      <div class="flex flex-col gap-1 rounded-lg border border-gray-300 bg-white p-3 text-sm text-gray-700">
         <span class="font-medium">Boat Type</span>
-        <select v-model="boatType.value" class="rounded-md border border-gray-300 px-2 py-1.5">
-          <option :value="null">All</option>
-          <option v-for="option in boatType.options" :key="option" :value="option">{{ option }}</option>
-        </select>
+        <div role="radiogroup" aria-label="Boat type filter" class="mt-1 grid w-full grid-flow-col auto-cols-fr gap-1">
+          <button
+            type="button"
+            role="radio"
+            :aria-checked="boatType.value === null"
+            @click="boatType.value = null"
+            :class="[
+              'w-full rounded-md border px-2 py-1.5 text-xs font-medium transition',
+              boatType.value === null
+                ? 'border-blue-600 bg-blue-600 text-white'
+                : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400'
+            ]"
+          >
+            All
+          </button>
+          <button
+            v-for="option in boatType.options"
+            :key="option"
+            type="button"
+            role="radio"
+            :aria-checked="boatType.value === option"
+            @click="boatType.value = option"
+            :class="[
+              'w-full rounded-md border px-2 py-1.5 text-xs font-medium transition',
+              boatType.value === option
+                ? 'border-blue-600 bg-blue-600 text-white'
+                : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400'
+            ]"
+          >
+            {{ option }}
+          </button>
+        </div>
         <span class="text-xs text-gray-500">value: {{ boatType.value }}</span>
-      </label>
+      </div>
 
-      <label class="flex flex-col gap-1 rounded-lg border border-gray-300 bg-white p-3 text-sm text-gray-700">
+      <div class="flex flex-col gap-1 rounded-lg border border-gray-300 bg-white p-3 text-sm text-gray-700">
         <span class="font-medium">Record Type</span>
-        <select v-model="recordType.value" class="rounded-md border border-gray-300 px-2 py-1.5">
-          <option :value="null">All</option>
-          <option v-for="option in recordType.options" :key="option" :value="option">{{ option }}</option>
-        </select>
+        <div role="radiogroup" aria-label="Record type filter" class="mt-1 grid w-full grid-flow-col auto-cols-fr gap-1">
+          <button
+            type="button"
+            role="radio"
+            :aria-checked="recordType.value === null"
+            @click="recordType.value = null"
+            :class="[
+              'w-full rounded-md border px-2 py-1.5 text-xs font-medium transition',
+              recordType.value === null
+                ? 'border-blue-600 bg-blue-600 text-white'
+                : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400'
+            ]"
+          >
+            All
+          </button>
+          <button
+            v-for="option in recordType.options"
+            :key="option"
+            type="button"
+            role="radio"
+            :aria-checked="recordType.value === option"
+            @click="recordType.value = option"
+            :class="[
+              'w-full rounded-md border px-2 py-1.5 text-xs font-medium transition',
+              recordType.value === option
+                ? 'border-blue-600 bg-blue-600 text-white'
+                : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400'
+            ]"
+          >
+            {{ option }}
+          </button>
+        </div>
         <span class="text-xs text-gray-500">value: {{ recordType.value }}</span>
-      </label>
+      </div>
     </header>
 
     <main class="grid flex-1 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_240px]">
