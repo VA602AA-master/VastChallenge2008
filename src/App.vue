@@ -1,15 +1,29 @@
 <script setup>
 import { ref } from 'vue'
-import HelloWorld from './components/HelloWorld.vue'
+import { RouterLink, RouterView, useRoute } from 'vue-router'
 
 const navigation = [
-  { name: 'Dashboard', href: '#', current: true },
-  { name: 'MC1', href: '/mc1', current: false },
-  { name: 'MC2', href: '/mc2', current: false },
-  { name: 'MC3', href: '/mc3', current: false },
+  { name: 'MC1', to: '/mc1' },
+  { name: 'MC2', to: '/mc2' },
+  { name: 'MC3', to: '/mc3' },
 ]
 
+const route = useRoute()
 const mobileMenuOpen = ref(false)
+
+const linkClasses = (target) => [
+  route.path === target
+    ? 'bg-gray-900 text-white'
+    : 'text-gray-300 hover:bg-gray-700 hover:text-white',
+  'rounded-md px-3 py-2 text-sm font-medium',
+]
+
+const mobileLinkClasses = (target) => [
+  route.path === target
+    ? 'bg-gray-900 text-white'
+    : 'text-gray-300 hover:bg-gray-700 hover:text-white',
+  'block rounded-md px-3 py-2 text-base font-medium',
+]
 </script>
 
 <template>
@@ -23,20 +37,14 @@ const mobileMenuOpen = ref(false)
             </div>
             <div class="hidden md:block">
               <div class="ml-10 flex items-baseline space-x-4">
-                <a
+                <RouterLink
                   v-for="item in navigation"
                   :key="item.name"
-                  :href="item.href"
-                  :aria-current="item.current ? 'page' : undefined"
-                  :class="[
-                    item.current
-                      ? 'bg-gray-900 text-white'
-                      : 'text-gray-300 hover:bg-gray-700 hover:text-white',
-                    'rounded-md px-3 py-2 text-sm font-medium',
-                  ]"
+                  :to="item.to"
+                  :class="linkClasses(item.to)"
                 >
                   {{ item.name }}
-                </a>
+                </RouterLink>
               </div>
             </div>
           </div>
@@ -63,27 +71,21 @@ const mobileMenuOpen = ref(false)
 
       <div v-if="mobileMenuOpen" class="border-t border-gray-700 md:hidden">
         <div class="space-y-1 px-2 pb-3 pt-2 sm:px-3">
-          <a
+          <RouterLink
             v-for="item in navigation"
             :key="`mobile-${item.name}`"
-            :href="item.href"
-            :aria-current="item.current ? 'page' : undefined"
-            :class="[
-              item.current
-                ? 'bg-gray-900 text-white'
-                : 'text-gray-300 hover:bg-gray-700 hover:text-white',
-              'block rounded-md px-3 py-2 text-base font-medium',
-            ]"
+            :to="item.to"
+            :class="mobileLinkClasses(item.to)"
             @click="mobileMenuOpen = false"
           >
             {{ item.name }}
-          </a>
+          </RouterLink>
         </div>
       </div>
     </nav>
 
     <main class="mx-auto w-full max-w-7xl p-4 md:p-6">
-      <HelloWorld />
+      <RouterView />
     </main>
   </div>
 </template>
