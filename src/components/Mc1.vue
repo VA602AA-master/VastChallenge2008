@@ -1,10 +1,15 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import crossfilter from 'crossfilter'
+import MC1Counter from './MC1.Counter.vue'
 
 let cf;
 let dYear, dVesselType, dRecordType;
 const reports = ref([])
+
+const totalReports = computed(() => reports.value.length)
+const totalPassengers = computed(() => reports.value.reduce((sum, d) => sum + d.Passengers, 0))
+const totalDeaths = computed(() => reports.value.reduce((sum, d) => sum + d.NumDeaths, 0))
 
 const year = ref({
     value: 2001,
@@ -44,9 +49,18 @@ onMounted(() => {
             dRecordType = cf.dimension(d => d.RecordType);
 
             // Example of grouping and counting
-            console.log('years', dYear.group().reduceCount().all());
-            console.log('recordType', dRecordType.group().reduceCount().all());
-            console.log('vesselType', dVesselType.group().reduceCount().all());
+            // console.log('years', dYear.group().reduceCount().all());
+            // console.log('recordType', dRecordType.group().reduceCount().all());
+            // console.log('vesselType', dVesselType.group().reduceCount().all());
+
+            // Linking select boxes to data
+            year.value.options = dYear.group().reduceCount().all().map(d => d.key);
+            boatType.value.options = dVesselType.group().reduceCount().all().map(d => d.key);
+            recordType.value.options = dRecordType.group().reduceCount().all().map(d => d.key);
+
+            year.value.value = year.value.options[0];
+            boatType.value.value = boatType.value.options[0];
+            recordType.value.value = recordType.value.options[0];
 
                     // select count(*) from migrants where VesselType=="Rustic”
             // dVesselType.filter("Go Fast");
@@ -68,8 +82,6 @@ onMounted(() => {
 
             // select sum(NumDeaths) from migrants
             console.log('num deaths', cf.groupAll().reduceSum(d => d.NumDeaths).value());
-
-
         })
 })
 
@@ -104,7 +116,15 @@ onMounted(() => {
       </label>
     </header>
 
-    <main class="flex-1 rounded-lg border-2 border-dashed border-gray-200 bg-gray-50/60" />
+    <main class="grid flex-1 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_240px]">
+      <section class="rounded-lg border-2 border-dashed border-gray-200 bg-gray-50/60" />
+
+      <aside class="flex flex-col gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3">
+        <MC1Counter measure="Reports" :value="totalReports" />
+        <MC1Counter measure="Passengers" :value="totalPassengers" />
+        <MC1Counter measure="Deaths" :value="totalDeaths" />
+      </aside>
+    </main>
 
     <footer class="grid grid-cols-1 gap-4 lg:grid-cols-3">
       <article class="h-44 rounded-lg border-2 border-dashed border-gray-200 bg-white" />
