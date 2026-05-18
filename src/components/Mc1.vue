@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import crossfilter from 'crossfilter'
 import MC1Counter from './MC1.Counter.vue'
 
@@ -7,9 +7,9 @@ let cf;
 let dYear, dVesselType, dRecordType;
 const reports = ref([])
 
-const totalReports = computed(() => reports.value.length)
-const totalPassengers = computed(() => reports.value.reduce((sum, d) => sum + d.Passengers, 0))
-const totalDeaths = computed(() => reports.value.reduce((sum, d) => sum + d.NumDeaths, 0))
+let totalReports = 0;
+let totalPassengers = 0;
+let totalDeaths = 0;
 
 const year = ref({
     value: 2001,
@@ -84,6 +84,57 @@ onMounted(() => {
             console.log('num deaths', cf.groupAll().reduceSum(d => d.NumDeaths).value());
         })
 })
+
+function refreshCounters() {
+  totalReports = cf.groupAll().reduceCount().value();
+  totalPassengers = cf.groupAll().reduceSum(d => d.Passengers).value();
+  totalDeaths = cf.groupAll().reduceSum(d => d.NumDeaths).value();
+}
+
+watch(
+  () => year.value.value,
+  (selectedYear) => {
+    if (!dYear) return
+
+    if (selectedYear === null || selectedYear === undefined || selectedYear === '') {
+      dYear.filterAll()
+      return
+    }
+
+    dYear.filterExact(+selectedYear);
+    refreshCounters();
+  }
+)
+
+watch(
+  () => boatType.value.value,
+  (selectedBoatType) => {
+    if (!dVesselType) return
+
+    if (selectedBoatType === null || selectedBoatType === undefined || selectedBoatType === '') {
+      dVesselType.filterAll()
+      return
+    }
+
+    dVesselType.filterExact(selectedBoatType);
+    refreshCounters();
+  }
+)
+
+watch(
+  () => recordType.value.value,
+  (selectedRecordType) => {
+    if (!dRecordType) return
+
+    if (selectedRecordType === null || selectedRecordType === undefined || selectedRecordType === '') {
+      dRecordType.filterAll()
+      return
+    }
+
+    dRecordType.filterExact(selectedRecordType);
+    refreshCounters();
+  }
+)
 
 
 </script>
