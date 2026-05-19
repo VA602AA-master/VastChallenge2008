@@ -1,20 +1,21 @@
 <script setup>
-import { reactive } from 'vue'
+import { onMounted, reactive } from 'vue'
 
-const year = reactive({
-    value: 2001,
-    options: [2000, 2001, 2002, 2003, 2004],
+onMounted(() => {
+  console.log('Mini Challenge 4 mounted');
+
+  fetch('/public/data/building_map.txt')
+    .then(response => response.text())
+    .then(data => {
+      const aMap = data.split('\n').map(line => line.trim().split(' ').map(Number));
+      console.log('Building Map Data:', aMap);
+    })
+    .catch(error => {
+      console.error('Error fetching building map data:', error);
+    });
 })
 
-const boatType = reactive({
-    value: 'sailboat',
-    options: ['sailboat', 'motorboat', 'yacht'],
-})
 
-const recordType = reactive({
-    value: 'interdiction',
-    options: ['interdiction', 'landing'],
-})
 </script>
 
 <template>
