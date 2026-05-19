@@ -23,6 +23,8 @@ export default function TrajectoryViewer() {
     const brush = d3.brush()
         .on('brush end', brushended);
 
+    const dispatcher = d3.dispatch('areaSelected');
+
     function renderPaths() {
         paths.attr('d', d => `${path(d.values.slice(timeExtent[0], timeExtent[1]))}m -2, 0 a 2, 2 0 1, 0 4, 0 a 2, 2 0 1, 0 -4, 0`);
     }
@@ -34,25 +36,25 @@ export default function TrajectoryViewer() {
             return;
         }
 
-        const extent = event.selection.map(c => [x.invert(c[0]), x.invert(c[1])]);
-        console.log('new extent', extent);
-        console.log('original extent', event.selection);
+        const extent = event.selection.map(c => [x.invert(c[0]), y.invert(c[1])]);
 
         // retrieve the list of paths and persons
         const list = [];
         container.datum().forEach(p => {
             const lastPoint = p.values[timeExtent[1] -1];
-            if (isWithinTimeWindow(lastPoint, extent)) {
+            console.log(lastPoint, extent, isWithin(lastPoint, extent));
+            if (isWithin(lastPoint, extent)) {
                 list.push({
                     id: p.person,
                 });
             }
         });
-        console.log('filtered list', list);
+        dispatcher.call('areaSelected', null, list);
     }
 
-    function isWithinTimeWindow(point, extent) {
-        return point.x >= extent[0][0] && point.x <= extent[1][0];
+    function isWithin(point, extent) {
+        return (point.x >= extent[0][0] && point.x <= extent[1][0]) 
+        && (point.y >= extent[1][1] && point.y <= extent[0][1]);
     }
 
 
@@ -82,6 +84,11 @@ export default function TrajectoryViewer() {
         if (paths) {
             renderPaths();
         }
+        return me;
+    };
+
+    me.on = function(event, handler) {
+        dispatcher.on(event, handler);
         return me;
     };
 

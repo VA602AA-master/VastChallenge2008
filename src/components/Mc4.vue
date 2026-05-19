@@ -11,7 +11,11 @@ const distanceLineChart = ref(null);
 const persons = ref([]);
 const timeInterval = ref([0, 10]);
 
-const trajectoryViewer = TrajectoryViewer();
+const trajectoryViewer = TrajectoryViewer()
+  .on('areaSelected', (selectedIds) => {
+    console.log('Selected IDs from trajectory viewer:', selectedIds);
+    // You can add additional logic here to react to area selections in the Vue component.
+  });
 const distanceChart = DistanceLineChart()
   .on('timeRangeSelected', (range) => {
     timeInterval.value = range;
