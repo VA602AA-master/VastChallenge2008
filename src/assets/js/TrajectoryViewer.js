@@ -5,6 +5,7 @@ export default function TrajectoryViewer() {
 
     let paths; // this store the d3 selectiono of the paths, to update the time window
 
+    let container; // this stores the d3 selection of the container, for brush reference
     const x = d3.scaleLinear()
         .domain([0, 91])
         .range([cellSize * 0.5, cellSize * 91 + (cellSize * 0.5)]);
@@ -19,6 +20,38 @@ export default function TrajectoryViewer() {
 
     let timeExtent = [0, 837]; // the time window to display, in clock units (0-837)
 
+    const brush = d3.brush()
+        .on('brush end', brushended);
+
+
+    function brushended(event) {
+        if (!event.selection) {
+            console.log('no selection');
+            return;
+        }
+
+        const extent = event.selection.map(c => [x.invert(c[0]), x.invert(c[1])]);
+        console.log('new extent', extent);
+        console.log('original extent', event.selection);
+
+        // retrieve the list of paths and persons
+        const list = [];
+        container.datum().forEach(p => {
+            const lastPoint = p.values[timeExtent[1] -1];
+            if (isWithinTimeWindow(lastPoint, extent)) {
+                list.push({
+                    id: p.person,
+                });
+            }
+        });
+        console.log('filtered list', list);
+    }
+
+    function isWithinTimeWindow(point, extent) {
+        return point.x >= extent[0][0] && point.x <= extent[1][0];
+    }
+
+
     function me(selection) {
         paths = selection.selectAll('path')
             .data(selection.datum(), d => d.person)
@@ -27,6 +60,16 @@ export default function TrajectoryViewer() {
             .attr('stroke', 'steelblue')
             .attr('stroke-width', 1.5)
             .attr('d', d => `${path(d.values.slice(timeExtent[0], timeExtent[1]))}m -2, 0 a 2, 2 0 1, 0 4, 0 a 2, 2 0 1, 0 -4, 0`);
+
+        
+        container = selection;
+        container.selectAll('g.brush')
+            .data([null])
+            .join('g')
+            .attr('class', 'brush')
+            .call(brush);
+
+        
     }
 
     return me;
