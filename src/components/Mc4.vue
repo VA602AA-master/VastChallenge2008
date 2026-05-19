@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import * as d3 from 'd3';
 import BuildingBitmap from '../assets/js/BuildingBitmap';
 import TrajectoryViewer from '../assets/js/TrajectoryViewer';
@@ -9,7 +9,13 @@ const buildingMap = ref(null);
 const trajectories = ref(null);
 const distanceLineChart = ref(null);
 const persons = ref([]);
+const timeInterval = ref([0, 10]);
 
+const trajectoryViewer = TrajectoryViewer();
+const distanceChart = DistanceLineChart()
+  .on('timeRangeSelected', (range) => {
+    timeInterval.value = range;
+  });
 
 function euclideanDistance(a, b) {
   return Math.sqrt(Math.pow(a.x - b.x, 2) + Math.pow(a.y - b.y, 2));
@@ -111,14 +117,6 @@ onMounted(() => {
         };
       });
 
-      console.log('trajs', trajs);
-      console.log('trs', trs);
-
-      const trajectoryViewer = TrajectoryViewer();
-      const distanceChart = DistanceLineChart()
-        .on('timeRangeSelected', (range) => {
-          console.log('Time range selected in DistanceLineChart:', range);
-          trajectoryViewer.setTimeRange(range);});
       d3.select(trajectories.value)
         .datum(trs)
         .call(trajectoryViewer);
@@ -131,6 +129,10 @@ onMounted(() => {
       console.error('Error fetching RFID pathway data:', error);
     });
 })
+
+watch(timeInterval, (newInterval) => {
+  trajectoryViewer.setTimeRange(newInterval);
+});
 
 </script>
 
@@ -151,6 +153,9 @@ onMounted(() => {
           <g ref="distanceLineChartAxes" class="distanceLineChartAxes"/>
           <g ref="distanceLineChartBrushing" class="distanceLineChartBrushing"/>
         </svg>
+        <div>
+            Selected Time Interval: {{ timeInterval[0] }} to {{ timeInterval[1] }}
+        </div>
       </div>
       <div class="persons h-150 w-50 shrink-0 overflow-y-auto rounded-lg border-2 border-dashed border-gray-200 bg-gray-50/60 p-4">
         <ul class="max-w-md divide-y divide-gray-200">

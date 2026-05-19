@@ -72,13 +72,11 @@ export default function DistanceLineChart() {
 
         const x0 = Math.round(brushStart);
         const x1 = Math.round(brushStart + fixedBrushWidth);
-        console.log('selected time range:', x0, x1);
         dispatcher.call('timeRangeSelected', null, [x0, x1]);
     }
     
     function me(selection) {
         const distExtents = selection.datum().map(d => d3.extent(d.delta_s));
-        console.log('distance extents', distExtents);
         const maxDist = d3.max(distExtents, d => d[1]);
         y.domain([0, maxDist]);
 
