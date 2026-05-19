@@ -23,6 +23,10 @@ export default function TrajectoryViewer() {
     const brush = d3.brush()
         .on('brush end', brushended);
 
+    function renderPaths() {
+        paths.attr('d', d => `${path(d.values.slice(timeExtent[0], timeExtent[1]))}m -2, 0 a 2, 2 0 1, 0 4, 0 a 2, 2 0 1, 0 -4, 0`);
+    }
+
 
     function brushended(event) {
         if (!event.selection) {
@@ -58,8 +62,9 @@ export default function TrajectoryViewer() {
             .join('path')
             .attr('fill', 'none')
             .attr('stroke', 'steelblue')
-            .attr('stroke-width', 1.5)
-            .attr('d', d => `${path(d.values.slice(timeExtent[0], timeExtent[1]))}m -2, 0 a 2, 2 0 1, 0 4, 0 a 2, 2 0 1, 0 -4, 0`);
+            .attr('stroke-width', 1.5);
+
+        renderPaths();
 
         
         container = selection;
@@ -71,6 +76,14 @@ export default function TrajectoryViewer() {
 
         
     }
+
+    me.setTimeRange = function(range) {
+        timeExtent = range;
+        if (paths) {
+            renderPaths();
+        }
+        return me;
+    };
 
     return me;
 }

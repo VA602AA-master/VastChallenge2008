@@ -4,6 +4,7 @@ export default function DistanceLineChart() {
     const margin = { top: 10, right: 30, bottom: 30, left: 20 },
         width = 780 - margin.left - margin.right,
         height = 150 - margin.top - margin.bottom;
+    const fixedBrushWidth = 10;
 
     const x = d3.scaleLinear()
         .domain([0, 837])
@@ -17,18 +18,62 @@ export default function DistanceLineChart() {
         .x((d, i) => x(i))
         .y((d) => y(d));
 
+    const dispatcher = d3.dispatch('timeRangeSelected');
+
+
     const brush = d3.brushX()
         .extent([[0, 0], [width, height]])
         .on('brush end', brushed);
 
+    let brushStart = x.domain()[0];
+    let isAdjustingBrush = false;
+
+    function clampBrushStart(start) {
+        const [domainMin, domainMax] = x.domain();
+        const maxStart = domainMax - fixedBrushWidth;
+        return Math.max(domainMin, Math.min(maxStart, start));
+    }
+
+    function brushSelectionFromStart(start) {
+        const clampedStart = clampBrushStart(start);
+        return [x(clampedStart), x(clampedStart + fixedBrushWidth)];
+    }
+
     function brushed(event) {
-        if (!event.selection) {
-            console.log('no selection');
+        const brushGroup = d3.select(this);
+
+        if (isAdjustingBrush) {
             return;
         }
 
-        const [x0, x1] = event.selection.map(x.invert).map(d => Math.round(d));
+        if (!event.selection) {
+            // Keep the brush always active by restoring the previous fixed selection.
+            isAdjustingBrush = true;
+            brushGroup.call(brush.move, brushSelectionFromStart(brushStart));
+            isAdjustingBrush = false;
+            return;
+        }
+
+        const [s0, s1] = event.selection.map(x.invert);
+        const center = (s0 + s1) / 2;
+        const nextStart = clampBrushStart(center - (fixedBrushWidth / 2));
+        const nextSelection = brushSelectionFromStart(nextStart);
+
+        const needsCorrection = Math.abs(event.selection[0] - nextSelection[0]) > 0.5
+            || Math.abs(event.selection[1] - nextSelection[1]) > 0.5;
+
+        brushStart = nextStart;
+
+        if (needsCorrection) {
+            isAdjustingBrush = true;
+            brushGroup.call(brush.move, nextSelection);
+            isAdjustingBrush = false;
+        }
+
+        const x0 = Math.round(brushStart);
+        const x1 = Math.round(brushStart + fixedBrushWidth);
         console.log('selected time range:', x0, x1);
+        dispatcher.call('timeRangeSelected', null, [x0, x1]);
     }
     
     function me(selection) {
@@ -65,8 +110,15 @@ export default function DistanceLineChart() {
             .data([null])
             .join('g')
             .attr('class', 'brush')
-            .call(brush);
+            .call(brush)
+            .call(g => g.selectAll('.handle').style('display', 'none').style('pointer-events', 'none'))
+            .call(brush.move, brushSelectionFromStart(brushStart));
     }
     
+    me.on = function(event, listener) {
+        dispatcher.on(event, listener);
+        return me;
+    };
+
     return me;
 }

@@ -115,13 +115,17 @@ onMounted(() => {
       console.log('trs', trs);
 
       const trajectoryViewer = TrajectoryViewer();
+      const distanceChart = DistanceLineChart()
+        .on('timeRangeSelected', (range) => {
+          console.log('Time range selected in DistanceLineChart:', range);
+          trajectoryViewer.setTimeRange(range);});
       d3.select(trajectories.value)
         .datum(trs)
         .call(trajectoryViewer);
 
       d3.select(distanceLineChart.value)
         .datum(trs)
-        .call(DistanceLineChart());
+        .call(distanceChart);
     })
     .catch((error) => {
       console.error('Error fetching RFID pathway data:', error);
