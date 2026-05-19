@@ -1,5 +1,36 @@
-# Vue 3 + Vite
+# VC2008 Vite
 
-This template should help get you started developing with Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+VC2008 Vite is a Vue 3 + Vite application for interactive visual exploration of movement and location data. The project includes map-based views, chart components, and supporting datasets under `public/data/` for analytics and trajectory-style visualization workflows.
 
-Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://vuejs.org/guide/scaling-up/tooling.html#ide-support).
+## Prerequisites
+
+- Node.js 18+ (or current LTS)
+- npm
+
+## Install
+
+```bash
+npm install
+```
+
+## Run in development
+
+```bash
+npm run dev
+```
+
+Vite will print a local URL (typically `http://localhost:5173`). Open it in your browser.
+
+## Build for production
+
+```bash
+npm run build
+```
+
+The production output is generated in `dist/`.
+
+## Preview production build
+
+```bash
+npm run preview
+```

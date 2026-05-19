@@ -33,7 +33,7 @@ const mobileLinkClasses = (target) => [
         <div class="flex h-16 items-center justify-between">
           <div class="flex items-center">
             <div class="shrink-0">
-              <div class="grid h-9 w-9 place-items-center rounded-lg bg-indigo-500 text-sm font-semibold text-white">VC</div>
+              <div class="inline-flex h-9 items-center rounded-lg bg-indigo-500 px-3 text-xs font-semibold leading-none text-white whitespace-nowrap">Vast Challenge 2008</div>
             </div>
             <div class="hidden md:block">
               <div class="ml-10 flex items-baseline space-x-4">
