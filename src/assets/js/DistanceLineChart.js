@@ -27,6 +27,7 @@ export default function DistanceLineChart() {
 
     let brushStart = x.domain()[0];
     let isAdjustingBrush = false;
+    let brushGroup = null;
 
     function clampBrushStart(start) {
         const [domainMin, domainMax] = x.domain();
@@ -39,8 +40,32 @@ export default function DistanceLineChart() {
         return [x(clampedStart), x(clampedStart + fixedBrushWidth)];
     }
 
+    function moveBrushBy(delta) {
+        if (!brushGroup || delta === 0) {
+            return;
+        }
+
+        const nextStart = clampBrushStart(brushStart + delta);
+
+        if (nextStart === brushStart) {
+            return;
+        }
+
+        brushGroup.call(brush.move, brushSelectionFromStart(nextStart));
+    }
+
+    function handleBrushKeydown(event) {
+        if (event.key === 'ArrowLeft') {
+            event.preventDefault();
+            moveBrushBy(-1);
+        } else if (event.key === 'ArrowRight') {
+            event.preventDefault();
+            moveBrushBy(1);
+        }
+    }
+
     function brushed(event) {
-        const brushGroup = d3.select(this);
+        const currentBrushGroup = d3.select(this);
 
         if (isAdjustingBrush) {
             return;
@@ -49,7 +74,7 @@ export default function DistanceLineChart() {
         if (!event.selection) {
             // Keep the brush always active by restoring the previous fixed selection.
             isAdjustingBrush = true;
-            brushGroup.call(brush.move, brushSelectionFromStart(brushStart));
+            currentBrushGroup.call(brush.move, brushSelectionFromStart(brushStart));
             isAdjustingBrush = false;
             return;
         }
@@ -66,7 +91,7 @@ export default function DistanceLineChart() {
 
         if (needsCorrection) {
             isAdjustingBrush = true;
-            brushGroup.call(brush.move, nextSelection);
+            currentBrushGroup.call(brush.move, nextSelection);
             isAdjustingBrush = false;
         }
 
@@ -104,13 +129,21 @@ export default function DistanceLineChart() {
             .call(xAxis);
 
         // add a brush
-        selection.selectAll('.brush')
+        brushGroup = selection.selectAll('.brush')
             .data([null])
             .join('g')
             .attr('class', 'brush')
+            .attr('tabindex', 0)
+            .attr('role', 'slider')
+            .attr('aria-label', 'Time range selection')
+            .on('keydown', handleBrushKeydown)
             .call(brush)
             .call(g => g.selectAll('.handle').style('display', 'none').style('pointer-events', 'none'))
             .call(brush.move, brushSelectionFromStart(brushStart));
+
+        brushGroup
+            .selectAll('.overlay')
+            .attr('cursor', 'ew-resize');
     }
     
     me.on = function(event, listener) {
