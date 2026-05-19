@@ -44,7 +44,6 @@ export default function TrajectoryViewer() {
         const list = [];
         container.datum().forEach(p => {
             const lastPoint = p.values[timeExtent[1] -1];
-            console.log(lastPoint, extent, isWithin(lastPoint, extent));
             if (isWithin(lastPoint, extent)) {
                 list.push({
                     id: p.person,

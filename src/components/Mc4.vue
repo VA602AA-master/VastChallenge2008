@@ -33,13 +33,10 @@ function euclideanDistance(a, b) {
 }
 
 onMounted(() => {
-  console.log('Mini Challenge 4 mounted');
-
   fetch('/public/data/building_map.txt')
     .then(response => response.text())
     .then(data => {
       const aMap = data.split('\n').map(line => line.trim().split(' ').map(Number));
-      console.log('Building Map Data:', aMap);
       const buildingBitmap = BuildingBitmap();
       d3.select(buildingMap.value).datum(aMap).call(buildingBitmap);
 
