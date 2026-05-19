@@ -1,10 +1,17 @@
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import * as d3 from 'd3';
 import BuildingBitmap from '../assets/js/BuildingBitmap';
+import TrajectoryViewer from '../assets/js/TrajectoryViewer';
 
 const buildingMap = ref(null);
+const trajectories = ref(null);
 const persons = ref([]);
+
+
+function euclideanDistance(a, b) {
+  return Math.sqrt(Math.pow(a.x - b.x, 2) + Math.pow(a.y - b.y, 2));
+}
 
 onMounted(() => {
   console.log('Mini Challenge 4 mounted');
@@ -51,6 +58,68 @@ onMounted(() => {
     .catch((error) => {
       console.error('Error fetching RFID assignments:', error);
     });
+
+  fetch('/data/rfid_pathway.txt')
+    .then((response) => response.text())
+    .then((text) => {
+      const lines = text.split(/\r?\n/).filter((line) => line.trim().length > 0);
+
+      if (lines.length <= 1) {
+        d3.select(trajectories.value).datum([]).call(TrajectoryViewer());
+        return;
+      }
+
+      const header = lines[0].split('\t').map((h) => h.trim());
+      const personIdx = header.indexOf('Person');
+      const timeIdx = header.indexOf('Time');
+      const xIdx = header.indexOf('xcor');
+      const yIdx = header.indexOf('ycor');
+
+      if ([personIdx, timeIdx, xIdx, yIdx].some((idx) => idx === -1)) {
+        throw new Error('rfid_pathway.txt is missing one or more required TSV columns.');
+      }
+
+      const paths = lines
+        .slice(1)
+        .map((line) => line.split('\t'))
+        .map((entries) => ({
+          person: +entries[personIdx],
+          time: +entries[timeIdx],
+          x: +entries[xIdx],
+          y: +entries[yIdx],
+        }))
+        .filter((p) => ![p.person, p.time, p.x, p.y].some(Number.isNaN));
+
+      const trajs = Array.from(d3.group(paths, (d) => d.person), ([person, values]) => ({
+        key: String(person),
+        values,
+      }));
+
+      const trs = trajs.map((d) => {
+        const pl = d.values.map((p, i) => {
+          if (i === 0) return 0;
+          return euclideanDistance(p, d.values[i - 1]);
+        });
+
+        return {
+          person: +d.key,
+          values: d.values.map((p) => ({ x: p.x, y: p.y })),
+          path_length: pl.reduce((a, b) => a + b, 0),
+          delta_s: pl,
+        };
+      });
+
+      console.log('trajs', trajs);
+      console.log('trs', trs);
+
+      const trajectoryViewer = TrajectoryViewer();
+      d3.select(trajectories.value)
+        .datum(trs)
+        .call(trajectoryViewer);
+    })
+    .catch((error) => {
+      console.error('Error fetching RFID pathway data:', error);
+    });
 })
 
 </script>
@@ -63,8 +132,9 @@ onMounted(() => {
 
     <main class="flex flex-1 gap-4">
       <div class="flex-1 rounded-lg border-2 border-dashed border-gray-200 bg-gray-50/60">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-150 w-full buildingMap" ref="buildingMap" >
-          
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-150 w-full buildingMap">
+          <g ref="buildingMap" class="buildingMap"/>
+          <g ref="trajectories" class="trajectories"/>
         </svg>
       </div>
       <div class="persons h-150 w-50 shrink-0 overflow-y-auto rounded-lg border-2 border-dashed border-gray-200 bg-gray-50/60 p-4">
