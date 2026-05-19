@@ -195,7 +195,22 @@ watch(timeInterval, (newInterval) => {
     </main>
 
     <footer>
-      <article class="h-44 w-full rounded-lg border-2 border-dashed border-gray-200 bg-white" />
+      <article class="w-full rounded-lg border-2 border-dashed border-gray-200 bg-white p-6">
+        <h2 class="mb-2 text-xl font-bold tracking-tight text-gray-900">Evacuation of Building</h2>
+        <h3 class="mb-4 font-medium text-gray-600">Describe the evacuation and identification of any casualties</h3>
+        <p class="mb-3 text-justify leading-relaxed text-gray-700">
+          The building evacuation is iniziated at time 375 and continues till the end of the tracked time. The majority of the people evacuate the building reaching the closest exit (one on the bottom left and one on the top right). Given the dynamics of the evacuation, we can infer that a detonation occurs, followed by a fire or smoke spread. The persons that are closer to the explosion (middle right) die immediately, while the ones that are further away are able to exit or are reached by the fire/smoke after some time, which causes their death.
+        </p>
+        <p class="text-justify leading-relaxed text-gray-700">At the end of the animation, the interface allows a selection of the persons still in the building. Those are the casualties. The list on the right shows these individuals.</p>
+
+        <h3 class="mt-6 mb-2 font-medium text-gray-600">Identification of potential suspects and witnesses</h3>
+        <p class="mb-3 text-justify leading-relaxed text-gray-700">
+          The trajectory viewer allows the selection of a specific area in the building. By selecting the area around the explosion, we can identify the people that were in that area at the time of the explosion. These individuals are potential suspects, as they were in close proximity to the event and may have information about it.
+        </p>
+        <p class="text-justify leading-relaxed text-gray-700">
+          Additionally, by selecting the external areas of the building, following the suspects of the previous point, we can identify potential witnesses. 
+        </p>
+      </article>
     </footer>
   </section>
 </template>
