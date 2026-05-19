@@ -5,7 +5,7 @@ import { RouterLink, RouterView, useRoute } from 'vue-router'
 const navigation = [
   { name: 'MC1', to: '/mc1' },
   { name: 'MC2', to: '/mc2' },
-  { name: 'MC3', to: '/mc3' },
+  { name: 'MC4', to: '/mc4' },
 ]
 
 const route = useRoute()
