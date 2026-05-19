@@ -3,9 +3,11 @@ import { onMounted, ref } from 'vue'
 import * as d3 from 'd3';
 import BuildingBitmap from '../assets/js/BuildingBitmap';
 import TrajectoryViewer from '../assets/js/TrajectoryViewer';
+import DistanceLineChart from '../assets/js/DistanceLineChart';
 
 const buildingMap = ref(null);
 const trajectories = ref(null);
+const distanceLineChart = ref(null);
 const persons = ref([]);
 
 
@@ -116,6 +118,10 @@ onMounted(() => {
       d3.select(trajectories.value)
         .datum(trs)
         .call(trajectoryViewer);
+
+      d3.select(distanceLineChart.value)
+        .datum(trs)
+        .call(DistanceLineChart());
     })
     .catch((error) => {
       console.error('Error fetching RFID pathway data:', error);
@@ -132,9 +138,14 @@ onMounted(() => {
 
     <main class="flex flex-1 gap-4">
       <div class="flex-1 rounded-lg border-2 border-dashed border-gray-200 bg-gray-50/60">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-150 w-full buildingMap">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-120 w-full buildingMap">
           <g ref="buildingMap" class="buildingMap"/>
           <g ref="trajectories" class="trajectories"/>
+        </svg>
+        <svg class="h-40 w-full">
+          <g ref="distanceLineChart" class="distanceLineChart"/>
+          <g ref="distanceLineChartAxes" class="distanceLineChartAxes"/>
+          <g ref="distanceLineChartBrushing" class="distanceLineChartBrushing"/>
         </svg>
       </div>
       <div class="persons h-150 w-50 shrink-0 overflow-y-auto rounded-lg border-2 border-dashed border-gray-200 bg-gray-50/60 p-4">
