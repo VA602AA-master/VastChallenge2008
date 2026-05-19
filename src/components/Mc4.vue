@@ -12,9 +12,16 @@ const persons = ref([]);
 const timeInterval = ref([0, 10]);
 
 const trajectoryViewer = TrajectoryViewer()
-  .on('areaSelected', (selectedIds) => {
+  .on('areaSelected.list', (selectedIds) => {
     console.log('Selected IDs from trajectory viewer:', selectedIds);
     // You can add additional logic here to react to area selections in the Vue component.
+    const ids = selectedIds.map(d => d.id);
+    persons.value = persons.value.map(p => ({
+      ...p,
+      selected: ids.includes(p.id),
+    }))
+    .sort((a, b) => a.id - b.id)
+    .sort((a, b) => b.selected - a.selected);
   });
 const distanceChart = DistanceLineChart()
   .on('timeRangeSelected', (range) => {
@@ -166,18 +173,21 @@ watch(timeInterval, (newInterval) => {
           <li
             v-for="(entry, index) in persons"
             :key="entry.id"
-            class="py-3 sm:py-4"
+            class="py-1.5 sm:py-2"
             :class="{
               'pt-0': index === 0,
               'pb-0': index === persons.length - 1,
             }"
+            :style="{
+              backgroundColor: entry.selected ? 'rgba(59, 130, 246, 0.2)' : 'transparent',
+            }"
           >
-            <div class="flex items-center space-x-4">
-              <div class="inline-flex items-center text-base font-semibold text-gray-900">
-                ID {{ entry.id }}
+            <div class="flex items-center space-x-2">
+              <div class="inline-flex items-center rounded-full bg-gray-200 px-2 py-0.5 text-xs font-semibold text-gray-800">
+                {{ entry.id }}
               </div>
               <div class="flex-1 min-w-0">
-                <p class="truncate text-sm font-medium text-gray-900">
+                <p class="truncate text-xs font-medium text-gray-900">
                   {{ entry.person || `Person ${entry.id}` }}
                 </p>
               </div>
@@ -192,3 +202,19 @@ watch(timeInterval, (newInterval) => {
     </footer>
   </section>
 </template>
+
+<style>
+svg g.trajectories path {
+  fill: none;
+  stroke: steelblue;
+  stroke-width: 1.5px;
+  opacity: 0.7;
+}
+
+svg g.trajectories path.selected {
+  stroke: orange;
+  stroke-width: 2.5px;
+  opacity: 1;
+}
+
+</style>

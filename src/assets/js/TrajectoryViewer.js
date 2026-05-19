@@ -26,7 +26,9 @@ export default function TrajectoryViewer() {
     const dispatcher = d3.dispatch('areaSelected');
 
     function renderPaths() {
-        paths.attr('d', d => `${path(d.values.slice(timeExtent[0], timeExtent[1]))}m -2, 0 a 2, 2 0 1, 0 4, 0 a 2, 2 0 1, 0 -4, 0`);
+        paths
+        .classed('selected', d => d.selected)
+        .attr('d', d => `${path(d.values.slice(timeExtent[0], timeExtent[1]))}m -2, 0 a 2, 2 0 1, 0 4, 0 a 2, 2 0 1, 0 -4, 0`);
     }
 
 
@@ -76,7 +78,16 @@ export default function TrajectoryViewer() {
             .attr('class', 'brush')
             .call(brush);
 
-        
+        dispatcher.on('areaSelected.trajs', (selectedIds) => {
+            const ids = selectedIds.map(d => d.id);
+            const persons = selection.datum();
+
+            persons.forEach(p => {
+                p.selected = ids.includes(p.person);
+            });
+
+            renderPaths();
+        });
     }
 
     me.setTimeRange = function(range) {
