@@ -1,11 +1,11 @@
 import * as d3 from 'd3';
 
 export default function BuildingBitmap() {
-    const cellSize = 6;
+    const cellSize = 8.4;
 
     const wallColor = d3.scaleOrdinal()
         .domain([0, 1])
-        .range(['#eee', '#333']);
+        .range(['#eee', '#aaa']);
 
 
     function me(selection) {

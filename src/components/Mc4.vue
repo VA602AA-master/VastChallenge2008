@@ -63,7 +63,7 @@ onMounted(() => {
 
     <main class="flex flex-1 gap-4">
       <div class="flex-1 rounded-lg border-2 border-dashed border-gray-200 bg-gray-50/60">
-        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="h-150 w-full buildingMap" ref="buildingMap" >
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-150 w-full buildingMap" ref="buildingMap" >
           
         </svg>
       </div>
